@@ -31,8 +31,11 @@ Static website (plain HTML, CSS and JavaScript — no build step, no dependencie
 index.html                 Home page
 pos.html, erp.html, …      Software product pages
 hardware-*.html            Hardware category pages
-assets/css/styles.css      All animations, 3D effects and button styles
-assets/js/main.js          Light/dark mode, draggable hero cube, hardware tabs, contact form
+assets/css/site.css        All page styles (light and dark)
+assets/css/chrome.css      Header, footer and buttons (also used by the demo pages)
+assets/css/demo.css        Styles for the two live demos
+assets/js/site.js          Header, mobile menu, light/dark mode, demo previews, contact form
+assets/js/cms.js           Shows the text, customers and news you edit in /SociallyAdmin
 ```
 
 ## Admin — /SociallyAdmin
@@ -88,3 +91,17 @@ The form in `index.html` posts to [FormSubmit](https://formsubmit.co), which ema
 3. The activation email also contains a random alias. Replace `miguelfaraj@outlook.com` in the form's `action` in `index.html`
    with that alias so the address no longer appears in the page source.
 - The `EN | ع` switch is a placeholder for the Arabic version.
+
+
+## Photos
+
+Photos load from the Unsplash and Pexels image servers (both free for commercial use; credits are in the footer).
+To use your own photo instead — for example a real installation at a customer — upload it in
+**/SociallyAdmin → Images**, copy its path, and put it in `content/site.json` under `"images"`, e.g.
+
+```json
+"images": { "hero": "assets/uploads/2026-12-30-our-team.jpg" }
+```
+
+Keys: hero, counter, cafe, dining, lobby, code, parcel, servers, beirut, doha, warehouse, team, rack.
+Leave a key empty ("") to keep the stock photo.

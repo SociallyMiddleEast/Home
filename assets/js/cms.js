@@ -17,14 +17,17 @@
       return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, t, u) { var su = safeUrl(u.replace(/&amp;/g, '&')); return su ? '<a href="' + esc(su) + '">' + t + '</a>' : t; });
     }
-    return blocks.map(function (b) {
+    function block(b) {
       b = b.trim(); if (!b) return '';
-      if (/^##\s+/.test(b)) return '<h3 style="margin:28px 0 8px;font-family:\'Space Grotesk\',sans-serif;font-size:26px">' + inline(b.replace(/^##\s+/, '')) + '</h3>';
+      var m = /^##\s+([^\n]*)\n([\s\S]+)$/.exec(b);
+      if (m) return block('## ' + m[1]) + block(m[2]);
+      if (/^##\s+/.test(b)) return '<h3>' + inline(b.replace(/^##\s+/, '')) + '</h3>';
       var lines = b.split('\n');
       if (lines.every(function (l) { return /^\s*-\s+/.test(l); }))
-        return '<ul style="margin:0 0 16px;padding-left:22px;display:flex;flex-direction:column;gap:6px">' + lines.map(function (l) { return '<li>' + inline(l.replace(/^\s*-\s+/, '')) + '</li>'; }).join('') + '</ul>';
-      return '<p style="margin:0 0 16px">' + lines.map(inline).join('<br>') + '</p>';
-    }).join('');
+        return '<ul>' + lines.map(function (l) { return '<li>' + inline(l.replace(/^\s*-\s+/, '')) + '</li>'; }).join('') + '</ul>';
+      return '<p>' + lines.map(inline).join('<br>') + '</p>';
+    }
+    return blocks.map(block).join('');
   }
   window.SociallyRich = rich;
 
@@ -38,6 +41,11 @@
       var v = pick(site, el.getAttribute('data-cms-rich'));
       if (typeof v === 'string' && v.trim()) el.innerHTML = rich(v);
     });
+    var im = site.images || {};
+    document.querySelectorAll('[data-cms-img]').forEach(function (el) {
+      var u = safeUrl(pick(site, el.getAttribute('data-cms-img')));
+      if (u) { el.removeAttribute('srcset'); el.src = u; el.style.visibility = ''; }
+    });
     var c = site.contact || {};
     if (c.phone) document.querySelectorAll('[data-cms-tel]').forEach(function (a) { a.textContent = c.phone; a.setAttribute('href', 'tel:' + c.phone.replace(/[^\d+]/g, '')); });
     if (c.email) document.querySelectorAll('[data-cms-email]').forEach(function (a) { a.textContent = c.email; a.setAttribute('href', 'mailto:' + c.email); });
@@ -47,14 +55,11 @@
   var cust = document.querySelectorAll('[data-cms-customers]');
   if (cust.length) get('customers.json').then(function (list) {
     var html = (list || []).filter(function (c) { return c && c.name && c.visible !== false; }).map(function (c) {
-      var logo = safeUrl(c.logo);
-      var mark = logo
-        ? '<span class="lift" style="width:76px;height:76px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,0.3)"><img src="' + esc(logo) + '" alt="" style="max-width:84%;max-height:84%;object-fit:contain"></span>'
-        : '<span class="lift" style="width:76px;height:76px;border-radius:20px;background:' + esc(c.color || 'linear-gradient(145deg, #34E1C4, #1BA892)') + ';display:flex;align-items:center;justify-content:center;font:700 26px \'Space Grotesk\', sans-serif;color:#04120F;box-shadow:0 16px 34px rgba(0,0,0,0.3)">' + esc(c.initials || c.name.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>';
-      var url = safeUrl(c.url);
+      var logo = safeUrl(c.logo), url = safeUrl(c.url);
+      if (url && !/^(https?:|\/|\.)/i.test(url) && /\.[a-z]{2,}$/i.test(url)) url = 'https://' + url;
       var tag = url ? 'a' : 'div', attrs = url ? ' href="' + esc(url) + '" target="_blank" rel="noopener"' : '';
-      return '<' + tag + attrs + ' class="card" style="text-decoration:none;color:var(--text);display:flex;flex-direction:column;justify-content:space-between;gap:32px;min-height:230px;padding:28px;border-radius:22px;border:1px solid var(--line-2);background:linear-gradient(160deg, var(--surface-2), var(--bg-2))">' + mark +
-        '<div style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-family:\'Space Grotesk\', sans-serif;font-size:24px;letter-spacing:-0.01em">' + esc(c.name) + '</h3><span style="font-size:14px;color:var(--muted-2)">' + esc(c.label || 'Customer') + '</span></div></' + tag + '>';
+      return '<' + tag + attrs + ' class="client">' + (logo ? '<img src="' + esc(logo) + '" alt="' + esc(c.name) + '" loading="lazy">' : '<b>' + esc(c.name) + '</b>') +
+        '<small>' + esc(c.label || '') + '</small></' + tag + '>';
     }).join('');
     cust.forEach(function (box) {
       var keep = box.querySelector('[data-cms-keep]');
@@ -65,13 +70,10 @@
   // ---------- news ----------
   function card(n) {
     var img = safeUrl(n.image);
-    return '<a class="card" href="news.html?id=' + encodeURIComponent(n.id) + '" style="text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;border:1px solid var(--line-2);background:var(--surface)">' +
-      (img ? '<div style="height:200px;border-radius:16px;background:var(--bg-2) center/cover no-repeat url(\'' + esc(img) + '\')"></div>'
-           : '<div style="height:200px;border-radius:16px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,0.25),transparent 55%),linear-gradient(135deg,#1BA892,#2F5FB3);display:flex;align-items:flex-end;padding:18px"><span style="font:700 22px \'Space Grotesk\',sans-serif;color:#fff">News</span></div>') +
-      '<div style="display:flex;flex-direction:column;gap:8px;padding:0 6px 8px"><span style="font-size:13px;color:var(--muted-2)">' + fmtDate(n.date) + '</span>' +
-      '<span style="font:600 22px \'Space Grotesk\',sans-serif;line-height:1.25">' + esc(n.title) + '</span>' +
-      '<span style="color:var(--muted);line-height:1.55">' + esc(n.summary || '') + '</span>' +
-      '<span class="more" style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-text);font-weight:600;margin-top:6px">Read more <span aria-hidden="true">→</span></span></div></a>';
+    return '<a class="news-card" href="news.html?id=' + encodeURIComponent(n.id) + '">' +
+      (img ? '<div class="news-media"><img class="cover" src="' + esc(img) + '" alt="" loading="lazy"></div>' : '<div class="news-media empty">Socially news</div>') +
+      '<time>' + fmtDate(n.date) + '</time><h3>' + esc(n.title) + '</h3><p>' + esc(n.summary || '') + '</p>' +
+      '<span class="more">Read more <svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
   }
   var latest = document.querySelectorAll('[data-cms-news-latest]'), listEl = document.querySelector('[data-cms-news-list]'), postEl = document.querySelector('[data-cms-news-post]');
   if (latest.length || listEl || postEl) get('news.json').then(function (all) {
@@ -79,25 +81,25 @@
     latest.forEach(function (box) {
       var sec = box.closest('section');
       if (!news.length) { if (sec) sec.style.display = 'none'; return; }
-      if (sec) sec.style.display = 'flex';
+      if (sec) sec.style.display = '';
       box.innerHTML = news.slice(0, 3).map(card).join('');
     });
     var id = new URLSearchParams(location.search).get('id');
-    if (postEl && id) {
+    if (postEl && id) { postEl.closest('.sec') && postEl.closest('.sec').classList.remove('pt0'); postEl.closest('.sec') && (postEl.closest('.sec').style.paddingTop = '120px');
       var n = news.filter(function (x) { return x.id === id; })[0];
       if (listEl) listEl.style.display = 'none';
-      if (!n) { postEl.innerHTML = '<p style="color:var(--muted)">This article could not be found. <a href="news.html">See all news</a></p>'; return; }
+      if (!n) { postEl.innerHTML = '<p class="muted">This article could not be found. <a href="news.html">See all news</a></p>'; return; }
       document.title = n.title + ' — Socially Middle East';
       var img = safeUrl(n.image);
-      postEl.innerHTML = '<a href="news.html" style="color:var(--accent-text);text-decoration:none;font-weight:600">← All news</a>' +
-        '<span style="display:block;margin-top:26px;font-size:15px;color:var(--muted-2)">' + fmtDate(n.date) + '</span>' +
-        '<h1 style="margin:10px 0 24px;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-0.02em">' + esc(n.title) + '</h1>' +
-        (img ? '<img src="' + esc(img) + '" alt="" style="display:block;width:100%;max-height:520px;object-fit:cover;border-radius:24px;margin-bottom:30px">' : '') +
-        '<div style="font-size:18px;line-height:1.75;color:var(--text-2)">' + rich(n.body) + '</div>';
+      postEl.innerHTML = '<a class="link" href="news.html">← All news</a>' +
+        '<time style="display:block;margin-top:28px;color:var(--mut)">' + fmtDate(n.date) + '</time>' +
+        '<h1>' + esc(n.title) + '</h1>' + (img ? '<img src="' + esc(img) + '" alt="">' : '') +
+        '<div class="prose">' + rich(n.body) + '</div>';
+      var head = document.querySelector('.pagehead'); if (head) head.style.display = 'none';
       postEl.style.display = '';
       var crumb = document.querySelector('[data-cms-news-crumb]'); if (crumb) crumb.style.display = 'none';
       return;
     }
-    if (listEl) listEl.innerHTML = news.length ? news.map(card).join('') : '<p style="color:var(--muted)">No news yet — check back soon.</p>';
-  }).catch(function () { if (listEl) listEl.innerHTML = '<p style="color:var(--muted)">News could not be loaded right now.</p>'; });
+    if (listEl) listEl.innerHTML = news.length ? news.map(card).join('') : '<p class="muted">No news yet — check back soon.</p>';
+  }).catch(function () { if (listEl) listEl.innerHTML = '<p class="muted">News could not be loaded right now.</p>'; });
 })();

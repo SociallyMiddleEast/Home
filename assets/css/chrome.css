@@ -1,0 +1,90 @@
+/* Socially Middle East — shared chrome: tokens, header, buttons, footer.
+   Ground: white by day, ink by night. Lead: ink #0B0F17. Accent: the logo's teal, deepened for text on white.
+   Amber stays in the logo only. Type: Space Grotesk (the logo's face) for display, Instrument Sans for reading. */
+:root{
+  --ink:#0B0F17; --paper:#FFFFFF; --mist:#F3F4F2; --line:rgba(11,15,23,.12); --line-2:rgba(11,15,23,.22);
+  --mut:#566070; --acc:#0B7D6B; --teal:#34E1C4; --night:#070B14; --night-2:#101725;
+  --fd:'Space Grotesk',system-ui,sans-serif; --fb:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:8px; --ease:cubic-bezier(.2,.7,.2,1); --hd:76px;
+}
+[data-theme=dark]{
+  --ink:#EDF0F4; --paper:#0B0F17; --mist:#111723; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
+  --mut:#9AA4B3; --acc:#34E1C4;
+}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;padding:12px 18px;background:var(--ink);color:var(--paper);border-radius:var(--r);font:600 15px var(--fb)}
+.skip:focus{top:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+@media (max-width:640px){.wrap{padding:0 20px}}
+
+/* header */
+.hd{position:sticky;top:0;z-index:50;height:var(--hd);font-family:var(--fb);color:var(--ink);background:color-mix(in srgb,var(--paper) 92%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);transition:background .3s,color .3s,border-color .3s}
+.hd.over{position:fixed;left:0;right:0;color:#fff;background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hd.over::before{content:"";position:absolute;inset:0 0 -40px;background:linear-gradient(rgba(5,8,14,.55),transparent);pointer-events:none;transition:opacity .3s}
+.hd.over.solid{color:var(--ink);background:color-mix(in srgb,var(--paper) 92%,transparent);border-color:var(--line);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.hd.over.solid::before{opacity:0}
+.hd-in{position:relative;max-width:1280px;height:100%;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:40px}
+.brand{display:flex;align-items:center;color:inherit;text-decoration:none}
+.logo{display:block;height:40px;width:auto}
+.nav{display:flex;gap:30px;margin-right:auto}
+.nav a{position:relative;color:inherit;text-decoration:none;font-size:15px;font-weight:500;padding:8px 0;opacity:.86;transition:opacity .2s}
+.nav a:hover{opacity:1}
+.nav a[aria-current]{opacity:1}
+.nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--teal)}
+.hd-act{display:flex;align-items:center;gap:10px;margin-left:auto}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r);background:transparent;color:inherit;cursor:pointer}
+.icon-btn:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=dark] .theme .sun,[data-theme=light] .theme .moon,.theme .moon{display:none}
+[data-theme=dark] .theme .moon{display:inline}
+.menu{display:none}
+.hd .solid-btn{background:#fff;color:#0B0F17}
+.hd:not(.over) .solid-btn,.hd.over.solid .solid-btn{background:var(--ink);color:var(--paper)}
+@media (max-width:1060px){
+  .menu{display:inline-flex}
+  .nav{display:none;position:absolute;top:var(--hd);left:0;right:0;flex-direction:column;gap:0;padding:8px 20px 20px;background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(0,0,0,.14)}
+  .nav.open{display:flex}
+  .nav a{padding:14px 4px;font-size:18px;border-bottom:1px solid var(--line);opacity:1}
+  .nav a[aria-current]::after{display:none}
+  .nav a[aria-current]{color:var(--acc)}
+  .hd-in{padding:0 20px;gap:12px}
+}
+@media (max-width:520px){.hd .solid-btn{display:none}.logo{height:34px}}
+
+/* buttons: rest, hover, focus-visible, pressed, busy, disabled — the button never moves */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:var(--r);border:1px solid transparent;
+  font:600 16px/1 var(--fb);text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s;white-space:nowrap}
+.btn.sm{min-height:42px;padding:0 18px;font-size:15px}
+.btn .ar{width:18px;height:18px;transition:transform .25s var(--ease)}
+.btn:hover .ar,.link:hover .ar,.row:hover .ar,.pair:hover .ar,a:hover>.more .ar,.demo:hover .btn .ar{transform:translateX(4px)}
+.btn:focus-visible,.nav a:focus-visible,.icon-btn:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.btn:active{box-shadow:inset 0 0 0 100px rgba(0,0,0,.12)}
+.btn[disabled],.btn[aria-busy=true]{opacity:.55;cursor:progress}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--acc);color:#fff}
+[data-theme=dark] .btn.primary:hover{color:#04120F}
+.btn.light{background:#fff;color:#0B0F17}
+.btn.light:hover{background:var(--teal)}
+.btn.ghost-light{color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.ghost-light:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.btn.ghost{color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{border-color:var(--ink)}
+
+/* footer */
+.ft{background:var(--night);color:#AEB6C2;font:15px/1.6 var(--fb);padding:96px 0 36px}
+.ft .brand{color:#fff}
+.ft-top{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1.3fr;gap:40px}
+.ft-brand p{max-width:34ch;margin:22px 0 26px}
+.ft h3{margin:6px 0 16px;font:600 14px var(--fb);color:#fff}
+.ft-col{display:flex;flex-direction:column;gap:10px}
+.ft-col a,.ft-col span{color:#AEB6C2;text-decoration:none;overflow-wrap:anywhere}
+.ft-col a:hover{color:#fff}
+.ft-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:80px;padding-top:26px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#7E8796}
+.ft-bot a{color:#AEB6C2}
+.credits{max-width:70ch}
+@media (max-width:980px){.ft-top{grid-template-columns:1fr 1fr}.ft-brand{grid-column:1/-1}}
+@media (max-width:480px){.ft-top{grid-template-columns:1fr}}
+
+/* demo pages loaded inside a preview frame */
+html.embed .hd,html.embed .ft,html.embed .skip{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
